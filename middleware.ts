@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyTokenEdge } from './lib/auth-edge';
 
 const protectedRoutes = [
   '/api/auth/profile',
@@ -31,29 +30,9 @@ export function middleware(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const decoded = verifyTokenEdge(token);
-
-    if (!decoded) {
-      // Invalid token
-      if (!pathname.startsWith('/api')) {
-        return NextResponse.redirect(new URL('/login', request.url));
-      }
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-    }
-
-    // Check if admin route and user is not admin
-    if (isAdminRoute && decoded.role !== 'admin') {
-      if (!pathname.startsWith('/api')) {
-        return NextResponse.redirect(new URL('/', request.url));
-      }
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    // Add user info to request headers for API routes
+    // Token exists, pass it along to the route handler for verification
     const requestHeaders = new Headers(request.headers);
-    requestHeaders.set('x-user-id', decoded.userId);
-    requestHeaders.set('x-user-email', decoded.email);
-    requestHeaders.set('x-user-role', decoded.role);
+    requestHeaders.set('x-token', token);
 
     return NextResponse.next({
       request: {
@@ -67,12 +46,12 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    '/api/auth/profile',
+    '/api/donors/update',
+    '/api/donors/update-donation',
+    '/api/requests/:path*',
+    '/api/admin/:path*',
+    '/dashboard',
+    '/admin/:path*',
   ],
 };
