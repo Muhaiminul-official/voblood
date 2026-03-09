@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyToken } from './lib/auth';
+import { verifyTokenEdge } from './lib/auth-edge';
 
 const protectedRoutes = [
   '/api/auth/profile',
@@ -31,35 +31,35 @@ export function middleware(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    try {
-      const decoded = verifyToken(token);
+    const decoded = verifyTokenEdge(token);
 
-      // Check if admin route and user is not admin
-      if (isAdminRoute && decoded.role !== 'admin') {
-        if (!pathname.startsWith('/api')) {
-          return NextResponse.redirect(new URL('/', request.url));
-        }
-        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-      }
-
-      // Add user info to request headers for API routes
-      const requestHeaders = new Headers(request.headers);
-      requestHeaders.set('x-user-id', decoded.userId);
-      requestHeaders.set('x-user-email', decoded.email);
-      requestHeaders.set('x-user-role', decoded.role);
-
-      return NextResponse.next({
-        request: {
-          headers: requestHeaders,
-        },
-      });
-    } catch (error) {
+    if (!decoded) {
       // Invalid token
       if (!pathname.startsWith('/api')) {
         return NextResponse.redirect(new URL('/login', request.url));
       }
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
     }
+
+    // Check if admin route and user is not admin
+    if (isAdminRoute && decoded.role !== 'admin') {
+      if (!pathname.startsWith('/api')) {
+        return NextResponse.redirect(new URL('/', request.url));
+      }
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    // Add user info to request headers for API routes
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set('x-user-id', decoded.userId);
+    requestHeaders.set('x-user-email', decoded.email);
+    requestHeaders.set('x-user-role', decoded.role);
+
+    return NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
   }
 
   return NextResponse.next();
