@@ -104,4 +104,5 @@ userSchema.index({ bloodGroup: 1, division: 1, district: 1, availabilityStatus: 
 userSchema.index({ email: 1 });
 userSchema.index({ studentId: 1 });
 
-export default mongoose.models.User || mongoose.model<IUser>('User', userSchema);
+const User = mongoose.models.User || mongoose.model<IUser>('User', userSchema);
+export default User;

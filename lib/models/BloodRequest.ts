@@ -79,5 +79,7 @@ bloodRequestSchema.index({ bloodGroup: 1, status: 1 });
 bloodRequestSchema.index({ division: 1, district: 1 });
 bloodRequestSchema.index({ createdAt: -1 });
 
-export default mongoose.models.BloodRequest ||
+const BloodRequest = mongoose.models.BloodRequest ||
   mongoose.model<IBloodRequest>('BloodRequest', bloodRequestSchema);
+
+export default BloodRequest;

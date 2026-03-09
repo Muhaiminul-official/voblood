@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { contactAPI } from '@/lib/api';
 import { Mail, Phone, MapPin, Clock } from 'lucide-react';
 
@@ -201,9 +200,13 @@ export default function ContactPage() {
                 />
               </div>
 
-              <Button type="submit" className="w-full" disabled={loading}>
+              <button 
+                type="submit" 
+                disabled={loading}
+                className="w-full px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors font-semibold disabled:opacity-50"
+              >
                 {loading ? 'Sending...' : 'Send Message'}
-              </Button>
+              </button>
             </form>
           </div>
         </div>

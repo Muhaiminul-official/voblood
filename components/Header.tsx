@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { Button } from '@/components/ui/button';
 import { Droplet, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { authAPI } from '@/lib/api';
@@ -74,30 +73,23 @@ export default function Header() {
         <div className="hidden md:flex items-center gap-4">
           {isLoggedIn ? (
             <>
-              <Link href="/dashboard">
-                <Button variant="outline" size="sm">
-                  Dashboard
-                </Button>
+              <Link href="/dashboard" className="text-sm px-4 py-2 border border-primary rounded hover:bg-primary/10 transition-colors">
+                Dashboard
               </Link>
-              <Button
-                variant="default"
-                size="sm"
+              <button
                 onClick={handleLogout}
+                className="text-sm px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors"
               >
                 Logout
-              </Button>
+              </button>
             </>
           ) : (
             <>
-              <Link href="/login">
-                <Button variant="outline" size="sm">
-                  Login
-                </Button>
+              <Link href="/login" className="text-sm px-4 py-2 border border-primary rounded hover:bg-primary/10 transition-colors">
+                Login
               </Link>
-              <Link href="/register">
-                <Button size="sm">
-                  Register
-                </Button>
+              <Link href="/register" className="text-sm px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors">
+                Register
               </Link>
             </>
           )}
@@ -138,33 +130,26 @@ export default function Header() {
             <div className="pt-4 space-y-2 border-t border-border">
               {isLoggedIn ? (
                 <>
-                  <Link href="/dashboard">
-                    <Button variant="outline" className="w-full">
-                      Dashboard
-                    </Button>
+                  <Link href="/dashboard" className="block px-4 py-2 border border-primary rounded hover:bg-primary/10 transition-colors text-center">
+                    Dashboard
                   </Link>
-                  <Button
-                    variant="default"
-                    className="w-full"
+                  <button
+                    className="w-full px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors"
                     onClick={() => {
                       handleLogout();
                       setIsOpen(false);
                     }}
                   >
                     Logout
-                  </Button>
+                  </button>
                 </>
               ) : (
                 <>
-                  <Link href="/login">
-                    <Button variant="outline" className="w-full">
-                      Login
-                    </Button>
+                  <Link href="/login" className="block px-4 py-2 border border-primary rounded hover:bg-primary/10 transition-colors text-center">
+                    Login
                   </Link>
-                  <Link href="/register">
-                    <Button className="w-full">
-                      Register
-                    </Button>
+                  <Link href="/register" className="block px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors text-center">
+                    Register
                   </Link>
                 </>
               )}

@@ -1,26 +1,29 @@
 import mongoose from 'mongoose';
 
-if (!process.env.MONGODB_URI) {
-  throw new Error('Please define the MONGODB_URI environment variable inside .env.local');
-}
-
-const MONGODB_URI: string = process.env.MONGODB_URI;
+const MONGODB_URI: string = process.env.MONGODB_URI || '';
 
 let isConnected = false;
 
 export async function connectDB() {
   if (isConnected) {
-    console.log('MongoDB is already connected');
+    console.log('[v0] MongoDB is already connected');
+    return;
+  }
+
+  if (!MONGODB_URI) {
+    console.warn('[v0] MONGODB_URI is not defined. Please set it in your environment variables.');
+    console.warn('[v0] Database operations will fail until MONGODB_URI is configured.');
     return;
   }
 
   try {
     const db = await mongoose.connect(MONGODB_URI);
     isConnected = db.connections[0].readyState === 1;
-    console.log('MongoDB connected successfully');
+    console.log('[v0] MongoDB connected successfully');
     return db;
   } catch (error) {
-    console.error('MongoDB connection error:', error);
+    console.error('[v0] MongoDB connection error:', error);
+    isConnected = false;
     throw error;
   }
 }

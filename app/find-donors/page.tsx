@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
 import { donorAPI } from '@/lib/api';
 import { Phone, MapPin, Droplet, Filter } from 'lucide-react';
 
@@ -155,9 +154,13 @@ export default function FindDonorsPage() {
               </div>
             </div>
 
-            <Button type="submit" className="w-full md:w-auto" disabled={loading}>
+            <button 
+              type="submit" 
+              disabled={loading}
+              className="w-full md:w-auto px-6 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors font-semibold disabled:opacity-50"
+            >
               {loading ? 'Searching...' : 'Search Donors'}
-            </Button>
+            </button>
           </div>
         </form>
 
@@ -223,12 +226,12 @@ export default function FindDonorsPage() {
                   </div>
 
                   {/* Call Button */}
-                  <Button
+                  <button
                     onClick={() => handleCall(donor.phone)}
-                    className="w-full"
+                    className="w-full px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors font-semibold"
                   >
                     Call Donor
-                  </Button>
+                  </button>
                 </div>
               ))}
             </div>
@@ -236,29 +239,29 @@ export default function FindDonorsPage() {
             {/* Pagination */}
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-2">
-                <Button
-                  variant="outline"
+                <button
                   disabled={page === 1}
                   onClick={() => {
                     setPage(page - 1);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
+                  className="px-4 py-2 border border-primary text-primary rounded hover:bg-primary/10 transition-colors disabled:opacity-50"
                 >
                   Previous
-                </Button>
+                </button>
                 <span className="text-sm text-muted-foreground">
                   Page {page} of {totalPages}
                 </span>
-                <Button
-                  variant="outline"
+                <button
                   disabled={page === totalPages}
                   onClick={() => {
                     setPage(page + 1);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
+                  className="px-4 py-2 border border-primary text-primary rounded hover:bg-primary/10 transition-colors disabled:opacity-50"
                 >
                   Next
-                </Button>
+                </button>
               </div>
             )}
           </>

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
 import { authAPI, donorAPI, requestAPI } from '@/lib/api';
 import { Droplet, Calendar, Heart, AlertCircle } from 'lucide-react';
 
@@ -185,21 +184,20 @@ export default function DashboardPage() {
         {/* Action Buttons */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {daysUntilEligible === 0 && user.lastDonationDate && (
-            <Button
+            <button
               onClick={handleUpdateDonation}
-              className="w-full"
               disabled={updating}
+              className="w-full px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors font-semibold disabled:opacity-50"
             >
               {updating ? 'Updating...' : 'Update Donation Date'}
-            </Button>
+            </button>
           )}
-          <Button
-            variant="outline"
-            className="w-full"
+          <button
+            className="w-full px-4 py-2 border border-primary text-primary rounded hover:bg-primary/10 transition-colors font-semibold"
             onClick={() => router.push('/find-donors')}
           >
             Find Donors
-          </Button>
+          </button>
         </div>
       </div>
     </main>

@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
 import { authAPI } from '@/lib/api';
 import { Droplet } from 'lucide-react';
 
@@ -246,9 +245,13 @@ export default function RegisterPage() {
             </div>
 
             {/* Submit Button */}
-            <Button type="submit" className="w-full" disabled={loading}>
+            <button 
+              type="submit" 
+              disabled={loading}
+              className="w-full px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors font-semibold disabled:opacity-50"
+            >
               {loading ? 'Registering...' : 'Register as Donor'}
-            </Button>
+            </button>
           </form>
 
           {/* Login Link */}

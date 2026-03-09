@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { requestAPI } from '@/lib/api';
 import { Droplet, Heart, Users } from 'lucide-react';
@@ -56,15 +55,11 @@ export default function HomePage() {
             Connect with blood donors in your area. Register as a donor or find blood donors quickly based on blood group and location.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/register">
-              <Button size="lg" className="w-full sm:w-auto">
-                Register as Donor
-              </Button>
+            <Link href="/register" className="px-8 py-3 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors font-semibold text-center w-full sm:w-auto">
+              Register as Donor
             </Link>
-            <Link href="/find-donors">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto">
-                Find Donors
-              </Button>
+            <Link href="/find-donors" className="px-8 py-3 border border-primary text-primary rounded hover:bg-primary/10 transition-colors font-semibold text-center w-full sm:w-auto">
+              Find Donors
             </Link>
           </div>
         </div>
