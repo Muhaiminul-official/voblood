@@ -171,10 +171,8 @@ export default function HomePage() {
                       {new Date(req.requiredDate).toLocaleDateString()}
                     </p>
                   </div>
-                  <Link href="/find-donors">
-                    <Button variant="outline" className="w-full">
-                      Find Donor
-                    </Button>
+                  <Link href="/find-donors" className="block w-full px-4 py-2 border border-primary text-primary rounded hover:bg-primary/10 transition-colors font-semibold text-center">
+                    Find Donor
                   </Link>
                 </div>
               ))}
@@ -182,8 +180,8 @@ export default function HomePage() {
           )}
 
           <div className="text-center mt-12">
-            <Link href="/find-donors">
-              <Button size="lg">View All Blood Requests</Button>
+            <Link href="/find-donors" className="inline-block px-8 py-3 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors font-semibold">
+              View All Blood Requests
             </Link>
           </div>
         </div>
@@ -196,8 +194,8 @@ export default function HomePage() {
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
             Join thousands of donors who are saving lives every day. Register now and help someone in need.
           </p>
-          <Link href="/register">
-            <Button size="lg">Get Started Today</Button>
+          <Link href="/register" className="inline-block px-8 py-3 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors font-semibold">
+            Get Started Today
           </Link>
         </div>
       </section>
