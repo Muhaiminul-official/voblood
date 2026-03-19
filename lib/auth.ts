@@ -1,9 +1,7 @@
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 import { cookies } from 'next/headers';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
-const JWT_EXPIRE = '7d';
 
 export interface DecodedToken {
   userId: string;
@@ -13,28 +11,88 @@ export interface DecodedToken {
   exp: number;
 }
 
-// Generate JWT token
+// Base64 URL encoding for JWT
+function base64UrlEncode(str: string): string {
+  return Buffer.from(str)
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=/g, '');
+}
+
+function base64UrlDecode(str: string): string {
+  let output = str.replace(/-/g, '+').replace(/_/g, '/');
+  switch (output.length % 4) {
+    case 2:
+      output += '==';
+      break;
+    case 3:
+      output += '=';
+      break;
+  }
+  return Buffer.from(output, 'base64').toString();
+}
+
+// Generate JWT token using crypto
 export function generateToken(userId: string, email: string, role: string): string {
-  return jwt.sign({ userId, email, role }, JWT_SECRET, {
-    expiresIn: JWT_EXPIRE,
-  });
+  const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const now = Math.floor(Date.now() / 1000);
+  const payload = base64UrlEncode(
+    JSON.stringify({
+      userId,
+      email,
+      role,
+      iat: now,
+      exp: now + 7 * 24 * 60 * 60, // 7 days
+    })
+  );
+
+  const signature = base64UrlEncode(
+    crypto.createHmac('sha256', JWT_SECRET).update(`${header}.${payload}`).digest('hex')
+  );
+  return `${header}.${payload}.${signature}`;
 }
 
 // Verify JWT token
 export function verifyToken(token: string): DecodedToken {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as DecodedToken;
-    return decoded;
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      throw new Error('Invalid token format');
+    }
+
+    const [header, payload, signature] = parts;
+    
+    // Verify signature
+    const expectedSignature = base64UrlEncode(
+      crypto.createHmac('sha256', JWT_SECRET).update(`${header}.${payload}`).digest('hex')
+    );
+    if (signature !== expectedSignature) {
+      throw new Error('Invalid signature');
+    }
+
+    // Decode and parse payload
+    const decodedPayload = JSON.parse(base64UrlDecode(payload));
+
+    // Check expiration
+    if (decodedPayload.exp < Math.floor(Date.now() / 1000)) {
+      throw new Error('Token expired');
+    }
+
+    return decodedPayload as DecodedToken;
   } catch (error) {
     throw new Error('Invalid or expired token');
   }
 }
 
-// Hash password
+// Hash password using PBKDF2
 export async function hashPassword(password: string): Promise<string> {
   try {
-    const hashedPassword = await bcrypt.hash(password, 10);
-    return hashedPassword;
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto
+      .pbkdf2Sync(password, salt, 1000, 64, 'sha512')
+      .toString('hex');
+    return `${salt}:${hash}`;
   } catch (error) {
     throw new Error('Error hashing password');
   }
@@ -46,7 +104,11 @@ export async function comparePassword(
   hashedPassword: string
 ): Promise<boolean> {
   try {
-    return await bcrypt.compare(plainPassword, hashedPassword);
+    const [salt, hash] = hashedPassword.split(':');
+    const testHash = crypto
+      .pbkdf2Sync(plainPassword, salt, 1000, 64, 'sha512')
+      .toString('hex');
+    return hash === testHash;
   } catch (error) {
     throw new Error('Error comparing passwords');
   }
